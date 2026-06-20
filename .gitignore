@@ -1,0 +1,17 @@
+**/target/
+**/*.rs.bk
+**/.gradle/
+**/gradle/
+**/run**
+.env
+**/build/
+**/out/
+**.kotlin
+**/data
+**/.idea/
+*.iml
+*.iws
+**/src/main/resources/natives/linux_64/*
+**/src/main/resources/natives/windows_64/*
+.DS_STORE
+**/.cargo/config.local.toml
