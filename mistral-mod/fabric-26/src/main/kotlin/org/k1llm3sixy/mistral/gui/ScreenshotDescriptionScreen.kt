@@ -2,6 +2,7 @@ package org.k1llm3sixy.mistral.gui
 
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.EditBox
+import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 
@@ -24,7 +25,7 @@ class ScreenshotDescriptionScreen(
             Component.literal("Введите текст...")
         )
         editBox.setMaxLength(255)
-        editBox.setHint(Component.literal("Введите описание к фото..."))
+        editBox.setTooltip(Tooltip.create(Component.literal("Введите описание к фото (необязательно)")))
         addRenderableWidget(editBox)
 
         button = Button.builder(
