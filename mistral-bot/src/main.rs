@@ -1,12 +1,11 @@
 pub mod client;
 pub mod commands;
 pub mod config;
-pub mod events;
 pub mod features;
 pub mod logger;
 pub mod services;
 
-use std::sync::Arc;
+use std::{env::var, sync::Arc};
 
 use tokio::sync::RwLock;
 use tokio_rusqlite::Connection;
@@ -30,7 +29,7 @@ async fn main() -> MistralResult<()> {
         .init();
     dotenvy::dotenv().ok();
 
-    let db_conn = Database::init("/app/data/mistral.db").await?;
+    let db_conn = Database::init(&var("DB_PATH")?).await?;
 
     MistralClient::start_bot(db_conn).await?;
 

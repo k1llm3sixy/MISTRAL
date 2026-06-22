@@ -1,9 +1,13 @@
+use std::env::var;
+
 use tracing::Level;
 
-use crate::{api::ApiService, db::Database};
+use crate::{api::models::ApiService, db::Database};
 
 pub mod api;
 pub mod db;
+pub mod errors;
+pub mod handlers;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -13,10 +17,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .init();
     dotenvy::dotenv().ok();
 
-    let db_conn = Database::init("/app/data/mistral.db").await?;
+    let db_conn = Database::init(&var("DB_PATH")?).await?;
 
     let api_service = ApiService::new(db_conn);
-    api_service.start_server().await?;
+
+    if let Err(e) = api_service.start_server().await {
+        eprintln!("{e:?}")
+    }
 
     Ok(())
 }

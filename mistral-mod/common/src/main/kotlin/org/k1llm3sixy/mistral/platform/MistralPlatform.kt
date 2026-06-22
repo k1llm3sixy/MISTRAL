@@ -17,8 +17,8 @@ object MistralPlatform {
         }
     }
 
-    fun sendScreenshot(filePath: String, nickname: String, position: String): Result<Unit> {
-        val err = NativeLib.send_screenshot(filePath, nickname, position)
+    fun sendScreenshot(filePath: String, nickname: String, position: String, description: String): Result<Unit> {
+        val err = NativeLib.send_screenshot(filePath, nickname, position, description)
 
         return if (err != null) {
             logger.error("Ошибка отправки скриншота: $err")
@@ -38,6 +38,18 @@ object MistralPlatform {
             Result.failure(Exception(err))
         } else {
             logger.info("Файл схемы успешно обработан и загружен в Discord.")
+            Result.success(Unit)
+        }
+    }
+
+    fun sendLink(code: Int, uuid: String): Result<Unit> {
+        val err = NativeLib.send_link(code, uuid)
+
+        return if (err != null) {
+            logger.error("Ошибка привязки: {}", err)
+            Result.failure(Exception(err))
+        } else {
+            logger.info("Привязка успешно выполнена")
             Result.success(Unit)
         }
     }

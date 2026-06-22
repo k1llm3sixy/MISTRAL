@@ -1,5 +1,6 @@
 plugins {
     kotlin("jvm") version "2.4.0"
+    id("fabric-loom") version "1.17-SNAPSHOT"
 }
 
 repositories {
@@ -13,10 +14,14 @@ java {
 
 dependencies {
     implementation("org.scijava:native-lib-loader:2.5.0")
+    minecraft("com.mojang:minecraft:1.21.10")
+    mappings("net.fabricmc:yarn:1.21.10+build.3")
 
     val lwjglVersion = "3.3.3"
     implementation("org.lwjgl:lwjgl:$lwjglVersion")
     implementation("org.lwjgl:lwjgl-tinyfd:$lwjglVersion")
+    modImplementation("net.fabricmc:fabric-language-kotlin:1.13.12+kotlin.2.4.0")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:0.138.4+1.21.10")
 }
 
 tasks.processResources {

@@ -6,42 +6,77 @@ import com.mojang.brigadier.context.CommandContext
 import kotlinx.coroutines.launch
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
-import net.minecraft.network.chat.Component
 import org.k1llm3sixy.mistral.Mistral
+import org.k1llm3sixy.mistral.gui.ScreenshotDescriptionScreen
+import org.k1llm3sixy.mistral.io.ScreenshotChooser
 import org.k1llm3sixy.mistral.service.IMistralService
+import org.k1llm3sixy.mistral.ui.showError
+import org.k1llm3sixy.mistral.ui.showSuccess
 
 class ScreenshotCommand(private val service: IMistralService) : ICommand {
     override fun build(): LiteralArgumentBuilder<FabricClientCommandSource> =
         ClientCommands.literal("screenshot")
+            .executes { uploadAnyScreenshot(it) }
             .then(
                 ClientCommands.argument("путь", StringArgumentType.greedyString())
-                    .executes { execute(it) }
+                    .executes { uploadGameScreenshot(it) }
             )
 
-    private fun execute(ctx: CommandContext<FabricClientCommandSource>): Int {
+    private fun uploadGameScreenshot(ctx: CommandContext<FabricClientCommandSource>): Int {
         val path = StringArgumentType.getString(ctx, "путь")
         val player = ctx.source.player
+        val client = ctx.source.client
 
         val pos = player.position()
         val x = pos.x.toInt()
         val y = pos.y.toInt()
         val z = pos.z.toInt()
 
-        Mistral.scope.launch {
-            val result = service.uploadScreenshot(
-                path, player.name.string, "$x $y $z"
-            )
-
-            ctx.source.client.execute {
-                result.onSuccess {
-                    ctx.source.sendFeedback(Component.literal("§a✔ §lСкриншот успешно улетел в Discord! §d✨§r"))
-                }.onFailure {
-                    ctx.source.sendError(Component.literal("§c❌ Не удалось отправить скриншот. Проверьте логи"))
-                }
-            }
+        client.execute {
+            client.setScreen(ScreenshotDescriptionScreen(client.screen) {
+                performUpload(ctx, path, "$x $y $z", it)
+            })
         }
 
         return 1
+    }
+
+    private fun uploadAnyScreenshot(ctx: CommandContext<FabricClientCommandSource>): Int {
+        val selectedFile = ScreenshotChooser().open() ?: return 0
+        val client = ctx.source.client
+
+        client.execute {
+            client.setScreen(ScreenshotDescriptionScreen(client.screen) {
+                performUpload(ctx, selectedFile.absolutePath, "***", it)
+            })
+        }
+
+        return 1
+    }
+
+    private fun performUpload(
+        ctx: CommandContext<FabricClientCommandSource>,
+        path: String,
+        coords: String,
+        description: String
+    ) {
+        val player = ctx.source.player
+        val client = ctx.source.client
+        val toastManager = client.toastManager
+
+        Mistral.scope.launch {
+            val result = service.uploadScreenshot(path, player.name.string, coords, description)
+
+            client.execute {
+                result
+                    .onSuccess {
+                        toastManager.showSuccess(client, "Фото успешно улетело!")
+                    }
+                    .onFailure {
+                        toastManager.showError(client, "Ошибка отправки. Проверьте логи")
+                    }
+            }
+        }
     }
 
 }

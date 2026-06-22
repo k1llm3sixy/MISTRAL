@@ -1,10 +1,4 @@
-use std::{
-    env::var,
-    sync::{
-        Arc,
-        atomic::{AtomicBool, Ordering},
-    },
-};
+use std::{env::var, sync::Arc};
 
 use poise::{CreateReply, Framework, FrameworkError, FrameworkOptions, serenity_prelude};
 use serenity::{
@@ -19,15 +13,11 @@ use tracing::info;
 
 use crate::{
     Data, Error, MistralResult,
-    commands::{bot::settings, online::last_seen},
-    config::BotConfig,
-    events::guild,
+    commands::{link::link, online::last_seen, settings::settings},
     features::screenshots::ScreenshotValidator,
     logger::errors::MistralError,
     services::db::Database,
 };
-
-static MC_UPDATE: AtomicBool = AtomicBool::new(false);
 
 pub struct MistralClient;
 
@@ -65,7 +55,7 @@ impl MistralClient {
                     Self::error_handler(error).await;
                 })
             },
-            commands: vec![last_seen(), settings()],
+            commands: vec![last_seen(), settings(), link()],
             event_handler: |ctx, event, _, data| Box::pin(Self::event_handler(ctx, event, data)),
             ..Default::default()
         };
@@ -86,10 +76,9 @@ impl MistralClient {
                     )
                     .await?;
 
-                    ctx.set_activity(Some(ActivityData::playing("Мистраль топ!")));
+                    ctx.set_activity(Some(ActivityData::playing("Следит за Мистралью...!")));
 
-                    let settings = Database::get_all_settings(&db_conn).await?;
-                    let config = BotConfig::from_db(&settings);
+                    let config = Database::get_config(&db_conn).await?;
 
                     Ok(Data {
                         config: Arc::new(RwLock::new(config)),
@@ -111,11 +100,6 @@ impl MistralClient {
                     "Бот запущен! {};{}",
                     data_about_bot.version, data_about_bot.session_id
                 );
-
-                if !MC_UPDATE.load(Ordering::SeqCst) {
-                    guild::update_mc_status(&ctx.http, data.config.clone()).await?;
-                    MC_UPDATE.store(true, Ordering::SeqCst);
-                };
             }
             FullEvent::Message { new_message } => {
                 ScreenshotValidator::run(ctx, new_message, data).await?;

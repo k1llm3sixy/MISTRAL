@@ -19,7 +19,13 @@ impl ScreenshotValidator {
     pub async fn run(ctx: &Context, msg: &Message, data: &Data) -> MistralResult<()> {
         let config = data.config.read().await;
 
-        if msg.channel_id != ChannelWrapper(config.channels.screenshots).id() {
+        if config.channels.screenshots == 0 {
+            return Ok(());
+        }
+
+        let channel_id = ChannelWrapper(config.channels.screenshots).id();
+
+        if msg.channel_id != channel_id {
             return Ok(());
         }
 

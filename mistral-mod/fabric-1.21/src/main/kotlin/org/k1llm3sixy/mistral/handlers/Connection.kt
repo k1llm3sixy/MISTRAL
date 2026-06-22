@@ -9,7 +9,7 @@ import org.k1llm3sixy.mistral.platform.MistralPlatform
 object Connection {
     fun register() {
         ClientPlayConnectionEvents.DISCONNECT.register { listener, mc ->
-            val address = listener.connection.remoteAddress.toString()
+            val address = listener.connection.address.toString()
             val nickname = mc.gameProfile.name
 
             if (address.contains("pixel-craft", true)) {

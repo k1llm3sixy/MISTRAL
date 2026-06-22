@@ -8,7 +8,8 @@ object NativeLib {
     }
 
     external fun send_schematic(filePath: String, nick: String): String?
-    external fun send_screenshot(filePath: String, nick: String, pos: String): String?
-    external fun init_rpc()
+    external fun send_screenshot(filePath: String, nick: String, pos: String, description: String): String?
     external fun send_disconnect(nick: String): String?
+    external fun send_link(code: Int, uuid: String): String?
+    external fun init_rpc()
 }

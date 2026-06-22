@@ -4,9 +4,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import net.minecraft.client.Minecraft
-import net.minecraft.network.chat.ClickEvent
-import net.minecraft.network.chat.Component
+import net.minecraft.client.MinecraftClient
+import net.minecraft.text.ClickEvent
+import net.minecraft.text.Text
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -25,16 +25,18 @@ object Screenshot {
 
             val absolutePath = lastSavedScreenshot.absolutePath.replace("\\", "/")
 
-            val button = Component.literal("§6« §e📷 Мистраль скриншот §6» ")
+            val button = Text.literal("§6« §e📷 Мистраль скриншот §6» ")
                 .append(
-                    Component.literal("§z §a⚡ §l[Отправить]")
-                        .withStyle {
+                    Text.literal("§z §a⚡ §l[Отправить]")
+                        .styled {
                             it.withClickEvent(ClickEvent.RunCommand("/mistral screenshot $absolutePath"))
-                        })
+                        }
+                )
 
-            val mc = Minecraft.getInstance()
+
+            val mc = MinecraftClient.getInstance()
             mc.execute {
-                mc.gui.chat.addMessage(button)
+                mc.inGameHud.chatHud.addMessage(button)
             }
         }
     }

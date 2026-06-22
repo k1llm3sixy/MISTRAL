@@ -5,10 +5,12 @@ import com.mojang.brigadier.context.CommandContext
 import kotlinx.coroutines.launch
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
-import net.minecraft.network.chat.Component
+import net.minecraft.text.Text
 import org.k1llm3sixy.mistral.Mistral
 import org.k1llm3sixy.mistral.io.SchematicChooser
 import org.k1llm3sixy.mistral.service.IMistralService
+import org.k1llm3sixy.mistral.ui.showError
+import org.k1llm3sixy.mistral.ui.showSuccess
 
 class SchematicCommand(private val service: IMistralService) : ICommand {
     override fun build(): LiteralArgumentBuilder<FabricClientCommandSource> =
@@ -18,12 +20,13 @@ class SchematicCommand(private val service: IMistralService) : ICommand {
     private fun execute(ctx: CommandContext<FabricClientCommandSource>): Int {
         val player = ctx.source.player
         val client = ctx.source.client
+        val toastManager = client.toastManager
 
         Mistral.scope.launch {
             val file = SchematicChooser().open() ?: return@launch
 
             client.execute {
-                ctx.source.sendFeedback(Component.literal("§b📂 Файл §f«${file.name}» §bвыбран! §e🚀 Отправка...§r"))
+                ctx.source.sendFeedback(Text.literal("§b📂 Файл §f«${file.name}» §bвыбран! §e🚀 Отправка...§r"))
             }
 
             val result = service.uploadSchematic(file.absolutePath, player.name.string)
@@ -31,10 +34,10 @@ class SchematicCommand(private val service: IMistralService) : ICommand {
             client.execute {
                 result
                     .onSuccess {
-                        ctx.source.sendFeedback(Component.literal("§a✔ §lСхематика успешно улетела в Discord! §d✨§r"))
+                        toastManager.showSuccess(client, "Схематика успешно улетела!")
                     }
                     .onFailure {
-                        ctx.source.sendError(Component.literal("§c❌ Не удалось отправить схематику. Проверьте логи"))
+                        toastManager.showError(client, "Не удалось отправить схематику. Проверьте логи")
                     }
             }
         }

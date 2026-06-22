@@ -1,4 +1,5 @@
-use tokio_rusqlite::Connection;
+use chrono::Utc;
+use tokio_rusqlite::{Connection, OptionalExtension};
 pub struct Database;
 
 impl Database {
@@ -20,7 +21,7 @@ impl Database {
         db_conn: &Connection,
         nickname: String,
         timestamp: i64,
-    ) -> Result<(), Box<dyn std::error::Error>> {
+    ) -> Result<(), tokio_rusqlite::Error> {
         db_conn
             .call(move |conn| {
                 conn.execute(
@@ -31,5 +32,43 @@ impl Database {
             .await?;
 
         Ok(())
+    }
+
+    pub async fn verify_link(
+        db_conn: &Connection,
+        code: i32,
+        uuid: String,
+    ) -> Result<bool, tokio_rusqlite::Error> {
+        let result = db_conn
+            .call(move |conn| {
+                let tx = conn.transaction()?;
+                let now = Utc::now().timestamp();
+
+                let discord_id: Option<i64> = tx
+                    .query_row(
+                        "SELECT discord_id FROM pending_links WHERE code = ?1 AND expires_at > ?2",
+                        (code, now),
+                        |row| row.get(0),
+                    )
+                    .optional()?;
+
+                if let Some(id) = discord_id {
+                    tx.execute(
+                        "INSERT OR REPLACE INTO linked_accounts (discord_id, minecraft_uuid)
+                         VALUES (?1, ?2)
+                         ",
+                        (id, uuid),
+                    )?;
+
+                    tx.execute("DELETE FROM pending_links WHERE code = ?1", [code])?;
+                    tx.commit()?;
+                    Ok(true)
+                } else {
+                    Ok(false)
+                }
+            })
+            .await?;
+
+        Ok(result)
     }
 }

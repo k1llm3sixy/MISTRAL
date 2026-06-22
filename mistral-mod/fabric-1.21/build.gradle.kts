@@ -25,7 +25,7 @@ sourceSets {
 
 dependencies {
     minecraft("com.mojang:minecraft:1.21.10")
-    mappings(loom.officialMojangMappings())
+    mappings("net.fabricmc:yarn:1.21.10+build.3")
 
     modImplementation("net.fabricmc:fabric-loader:0.19.3")
     modImplementation("net.fabricmc:fabric-language-kotlin:1.13.12+kotlin.2.4.0")
