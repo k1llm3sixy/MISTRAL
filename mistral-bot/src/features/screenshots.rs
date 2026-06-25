@@ -6,6 +6,7 @@ use serenity::{
     model::channel::{AutoArchiveDuration, Message},
 };
 use tokio::time::sleep;
+use tracing::info;
 
 use crate::{
     Data, MistralResult,
@@ -91,6 +92,8 @@ impl ScreenshotValidator {
         msg.channel_id
             .create_thread_from_message(&ctx.http, msg.id, thread_builder)
             .await?;
+
+        info!("Ветка для скриншота создана");
 
         Ok(())
     }

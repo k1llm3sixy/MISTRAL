@@ -1,4 +1,5 @@
 use axum::{Json, extract::State, http::StatusCode};
+use tracing::info;
 
 use crate::{
     api::models::{ApiState, LinkRequest},
@@ -10,6 +11,8 @@ pub async fn handle_link_account(
     State(state): State<ApiState>,
     Json(payload): Json<LinkRequest>,
 ) -> Result<StatusCode, ApiError> {
+    info!("Попытка привязки аккаунта: {}", payload.uuid);
+
     if payload.uuid.len() < 32 {
         return Err(ApiError::Validation("Неверный формат UUID".into()));
     }

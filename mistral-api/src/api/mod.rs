@@ -35,6 +35,8 @@ impl ClientConfig {
 
 impl LogoutRequest {
     pub fn validate(&self) -> Result<(), String> {
+        info!("Попытка валидации выхода для игрока: {}", self.nickname);
+        
         if self.nickname.is_empty() || self.nickname.len() > 32 {
             return Err("Неверная длина никнейма".into());
         }

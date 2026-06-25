@@ -1,5 +1,6 @@
 use chrono::Utc;
 use tokio_rusqlite::{Connection, OptionalExtension};
+use tracing::info;
 pub struct Database;
 
 impl Database {
@@ -22,14 +23,18 @@ impl Database {
         nickname: String,
         timestamp: i64,
     ) -> Result<(), tokio_rusqlite::Error> {
+        let nickname_clone = nickname.clone();
+
         db_conn
             .call(move |conn| {
                 conn.execute(
                     "INSERT OR REPLACE INTO last_seen (nickname, timestamp) VALUES (?1, ?2)",
-                    (nickname, timestamp),
+                    (nickname_clone, timestamp),
                 )
             })
             .await?;
+
+        info!("Последний выход игрока <{}> сохранен", nickname);
 
         Ok(())
     }

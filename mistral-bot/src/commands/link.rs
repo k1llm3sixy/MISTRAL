@@ -1,5 +1,6 @@
 use chrono::Utc;
 use poise::CreateReply;
+use tracing::warn;
 
 use crate::{Context, Error, services::db::Database};
 
@@ -21,6 +22,11 @@ pub async fn link(ctx: Context<'_>) -> Result<(), Error> {
         format!("Код: **{code}**. Введи его в игре в течение 5 минут. /mistral link {code}");
     ctx.send(CreateReply::default().content(content).ephemeral(true))
         .await?;
+
+    warn!(
+        "Попытка привязки аккаунта: {discord_id}/{}",
+        ctx.author().name
+    );
 
     Ok(())
 }

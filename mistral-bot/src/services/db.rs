@@ -1,4 +1,5 @@
 use tokio_rusqlite::{Connection, OptionalExtension};
+use tracing::info;
 
 use crate::{
     MistralResult,
@@ -57,6 +58,14 @@ impl Database {
                 )?;
 
                 conn.execute(
+                    "CREATE TABLE IF NOT EXISTS last_seen (
+                    nickname TEXT PRIMARY KEY,
+                    timestamp INTEGER NOT NULL
+                    )",
+                    [],
+                )?;
+
+                conn.execute(
                     "INSERT OR IGNORE INTO bot_config (id, screenshots_id, schematics_id)
                              VALUES (?1, ?2, ?3)",
                     (1, 0, 0),
@@ -66,6 +75,8 @@ impl Database {
             })
             .await
             .map_err(MistralError::Database)?;
+
+        info!("Миграции выполнены");
 
         Ok(())
     }
@@ -112,6 +123,8 @@ impl Database {
             .await
             .map_err(MistralError::Database)?;
 
+        info!("Конфигурация обновлена");
+
         Ok(())
     }
 
@@ -149,6 +162,8 @@ impl Database {
             })
             .await
             .map_err(MistralError::Database)?;
+
+        info!("Код привязки создан для: {discord_id}");
 
         Ok(())
     }
