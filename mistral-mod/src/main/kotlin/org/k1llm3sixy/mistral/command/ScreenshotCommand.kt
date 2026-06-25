@@ -31,7 +31,7 @@ class ScreenshotCommand(private val service: IMistralService) : ICommand {
         val z = pos.z.toInt()
 
         client.execute {
-            client.setScreenAndShow(ScreenshotDescriptionScreen() {
+            client.setScreenAndShow(ScreenshotDescriptionScreen {
                 performUpload(ctx, path, "$x $y $z", it)
             })
         }
@@ -46,7 +46,7 @@ class ScreenshotCommand(private val service: IMistralService) : ICommand {
             val selectedFile = ScreenshotChooser().open() ?: return@launch
 
             client.execute {
-                client.setScreenAndShow(ScreenshotDescriptionScreen() {
+                client.setScreenAndShow(ScreenshotDescriptionScreen {
                     performUpload(ctx, selectedFile.absolutePath, "***", it)
                 })
             }

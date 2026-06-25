@@ -31,6 +31,7 @@ class ScreenshotDescriptionScreen(
             Component.literal("Отправить")
         ) {
             callback(editBox.value)
+            onClose()
         }.bounds(width / 2 - 50, height / 2 + 10, 100, 20).build()
 
         addRenderableWidget(button)

@@ -43,24 +43,25 @@ object Screenshot {
 
     private fun sendMessage(message: Component) {
         val mc = Minecraft.getInstance()
+        val gui = mc.gui
 
-        try {
-            val chatField = mc.gui.javaClass.getField("chat")
-            val chatComponent = chatField.get(mc.gui) as? ChatComponent
-            chatComponent?.addClientSystemMessage(message)
-            return
-        } catch (e: Exception) {
-            println("26.1 chat не найден")
+        val chatComponent: ChatComponent? = try {
+            gui.getChat()
+        } catch (e: NoSuchMethodError) {
+            try {
+                val field = gui.javaClass.getDeclaredField("chat")
+                field.isAccessible = true
+                field.get(gui) as ChatComponent
+            } catch (e2: Exception) {
+                val hudField = gui.javaClass.getDeclaredField("hud")
+                hudField.isAccessible = true
+                val hud = hudField.get(gui)
+                val chatField = hud.javaClass.getDeclaredField("chat")
+                chatField.isAccessible = true
+                chatField.get(hud) as ChatComponent
+            }
         }
 
-        try {
-            val hudField = mc.gui.javaClass.getField("hud")
-            val hudObject = hudField.get(mc.gui)
-            val chatField = hudObject.javaClass.getField("chat")
-            val chatComponent = chatField.get(hudObject) as? ChatComponent
-            chatComponent?.addClientSystemMessage(message)
-        } catch (e: Exception) {
-            println("не удалось найти компонент чата ни в gui, ни в hud")
-        }
+        chatComponent?.addClientSystemMessage(message)
     }
 }
